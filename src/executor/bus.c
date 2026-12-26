@@ -1,6 +1,6 @@
 #include <string.h>
 #include <stdbool.h>
-#include "bus.h"
+#include "executor/bus.h"
 
 void bus_reset(Bus *bus) {
     memset(bus, 0x00, sizeof(*bus)); // default to zero

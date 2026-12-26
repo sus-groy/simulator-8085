@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-#include "cpu/cpu.h"
+#include "executor/cpu/cpu.h"
 #include "bus.h"
 
 #define VM_MEM_SIZE 65535
