@@ -1,4 +1,4 @@
-#include "ops/arith.h"
+#include "ops/logic.h"
 
 uint8_t resolve_register(const char reg_str) {
     switch (reg_str) {
@@ -14,28 +14,25 @@ uint8_t resolve_register(const char reg_str) {
     }
 }
 
-void ana(VM *vm, const char reg) {
-    uint8_t reg_ind = resolve_register(reg);
+void ana(VM *vm, const RegisterType reg) {
     Registers *st = &vm->cpu.regs;
 
-    if (reg_ind == REG_M) ani(vm, vm->mem[get_hl(st)]);
-    else st->a &= st->slots[reg_ind];
+    if (reg == REG_M) ani(vm, vm->mem[get_hl(st)]);
+    else st->a &= st->slots[reg];
 }
 
-void ora(VM *vm, const char reg) {
-    uint8_t reg_ind = resolve_register(reg);
+void ora(VM *vm, const RegisterType reg) {
     Registers *st = &vm->cpu.regs;
 
-    if (reg_ind == REG_M) ori(vm, vm->mem[get_hl(st)]);
-    else st->a |= st->slots[reg_ind];
+    if (reg == REG_M) ori(vm, vm->mem[get_hl(st)]);
+    else st->a |= st->slots[reg];
 }
 
-void xra(VM *vm, const char reg) {
-    uint8_t reg_ind = resolve_register(reg);
+void xra(VM *vm, const RegisterType reg) {
     Registers *st = &vm->cpu.regs;
 
-    if (reg_ind == REG_M) xri(vm, vm->mem[get_hl(st)]);
-    else st->a ^= st->slots[reg_ind];
+    if (reg == REG_M) xri(vm, vm->mem[get_hl(st)]);
+    else st->a ^= st->slots[reg];
 }
 
 void ani(VM *vm, uint8_t val) {
