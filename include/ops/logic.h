@@ -5,9 +5,9 @@
 #include "executor/vm.h"
 
 uint8_t resolve_register(const char);
-void ana(VM *, const char);
-void ora(VM *, const char);
-void xra(VM *, const char);
+void ana(VM *, const RegisterType);
+void ora(VM *, const RegisterType);
+void xra(VM *, const RegisterType);
 void ani(VM *, uint8_t);
 void ori(VM *, uint8_t);
 void xri(VM *, uint8_t);
