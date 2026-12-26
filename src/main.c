@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include "cpu/arith_ops.h"
-#include "vm.h"
+#include "ops/arith.h"
+#include "executor/vm.h"
 
 int main() {
     printf("Welcome to 80085 simulator\n");

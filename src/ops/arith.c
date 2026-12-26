@@ -1,4 +1,4 @@
-#include "cpu/arith_ops.h"
+#include "ops/arith.h"
 
 uint8_t resolve_register(const char reg_str) {
     switch (reg_str) {

@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
-#include "cpu/registers.h"
+#include "executor/cpu/registers.h"
 
 // The 8085 machine cycles
 typedef enum {

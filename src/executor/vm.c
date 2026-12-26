@@ -1,8 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
-#include "vm.h"
-#include "bus.h"
-#include "cpu/cpu.h"
+#include "executor/vm.h"
+#include "executor/bus.h"
+#include "executor/cpu/cpu.h"
 
 void vm_reset(VM *vm) {
     // zero out the CPU state

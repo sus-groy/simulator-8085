@@ -1,4 +1,4 @@
-#include "cpu/registers.h"
+#include "executor/cpu/registers.h"
 
 #define GET(h, l) (((uint16_t) (h) << 8) | (l) )
 #define SET(h, l, v)                    \
