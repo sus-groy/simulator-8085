@@ -1,0 +1,14 @@
+#pragma once
+#include <stdint.h>
+#include <stdbool.h>
+#include "registers.h"
+#include "vm.h"
+
+uint8_t resolve_register(const char);
+void ana(VM *, const char );
+void ora(VM *, const char);
+void xra(VM *, const char);
+void ani(VM *, uint8_t);
+void ori(VM *, uint8_t);
+void xri(VM *, uint8_t);
+void cma(VM *);
