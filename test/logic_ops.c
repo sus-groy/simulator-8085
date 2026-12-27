@@ -1,19 +1,32 @@
 #include <stdio.h>
 #include <stdint.h>
-#include <assert.h>
 #include "ops/logic.h"
 #include "executor/vm.h"
+#include "executor/cpu/registers.h"
 
 int test_ori(VM *vm) {
     vm->cpu.regs.a = 0x40;
     ori(vm, 0x04);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0x44;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_ori): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 1) {
+        fprintf(stderr, "[ERROR] (test_ori): Expected FLAG_P = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 0) {
+        fprintf(stderr, "[ERROR] (test_ori): Expected FLAG_S = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_ori): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
+
 }
 int test_ora_r(VM *vm) {
     vm->cpu.regs.a = 0x23;
@@ -21,11 +34,23 @@ int test_ora_r(VM *vm) {
     ora(vm, REG_B);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0x37;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_ora_r): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 0) {
+        fprintf(stderr, "[ERROR] (test_ora_r): Expected FLAG_P = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 0) {
+        fprintf(stderr, "[ERROR] (test_ora_r): Expected FLAG_S = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_ora_r): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
 }
 int test_ora_m(VM *vm) {
     vm->cpu.regs.a = 0x12;
@@ -34,11 +59,23 @@ int test_ora_m(VM *vm) {
     ora(vm, REG_M);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0x53;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_ora_m): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 1) {
+        fprintf(stderr, "[ERROR] (test_ora_m): Expected FLAG_P = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 0) {
+        fprintf(stderr, "[ERROR] (test_ora_m): Expected FLAG_S = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_ora_m): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
 }
 
 int test_ani(VM *vm) {
@@ -46,11 +83,23 @@ int test_ani(VM *vm) {
     ani(vm, 0xA4);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0x80;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_ani): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 0) {
+        fprintf(stderr, "[ERROR] (test_ani): Expected FLAG_P = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 1) {
+        fprintf(stderr, "[ERROR] (test_ani): Expected FLAG_S = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_ani): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
 }
 int test_ana_r(VM *vm) {
     vm->cpu.regs.a = 0x1B;
@@ -58,11 +107,23 @@ int test_ana_r(VM *vm) {
     ana(vm, REG_B);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0x09;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_ana_r): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 1) {
+        fprintf(stderr, "[ERROR] (test_ana_r): Expected FLAG_P = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 0) {
+        fprintf(stderr, "[ERROR] (test_ana_r): Expected FLAG_S = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_ana_r): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
 }
 int test_ana_m(VM *vm) {
     vm->cpu.regs.a = 0xD6;
@@ -71,11 +132,23 @@ int test_ana_m(VM *vm) {
     ana(vm, REG_M);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0x94;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_ana_m): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 0) {
+        fprintf(stderr, "[ERROR] (test_ana_m): Expected FLAG_P = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 1) {
+        fprintf(stderr, "[ERROR] (test_ana_m): Expected FLAG_S = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_ana_m): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
 }
 
 int test_xri(VM *vm) {
@@ -83,11 +156,23 @@ int test_xri(VM *vm) {
     xri(vm, 0x91);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0xB5;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_xri): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 0) {
+        fprintf(stderr, "[ERROR] (test_xri): Expected FLAG_P = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 1) {
+        fprintf(stderr, "[ERROR] (test_xri): Expected FLAG_S = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_xri): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
 }
 int test_xra_r(VM *vm) {
     vm->cpu.regs.a = 0x89;
@@ -95,11 +180,23 @@ int test_xra_r(VM *vm) {
     xra(vm, REG_B);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0x80;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_xra_r): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 0) {
+        fprintf(stderr, "[ERROR] (test_xra_r): Expected FLAG_P = 0, got 1\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 1) {
+        fprintf(stderr, "[ERROR] (test_xra_r): Expected FLAG_S = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_xra_r): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
 }
 int test_xra_m(VM *vm) {
     vm->cpu.regs.a = 0x44;
@@ -108,11 +205,23 @@ int test_xra_m(VM *vm) {
     xra(vm, REG_M);
     uint8_t res = vm->cpu.regs.a;
     int expected = 0xBD;
-    if (res == expected) return 0;
-    else {
+    if (res != expected) {
         fprintf(stderr, "[ERROR] (test_xra_m): Expected %02x, got %02x\n", expected, res);
         return 1;
     }
+    if (get_flag(&vm->cpu.regs, FLAG_P) != 1) {
+        fprintf(stderr, "[ERROR] (test_xra_m): Expected FLAG_P = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_S) != 1) {
+        fprintf(stderr, "[ERROR] (test_xra_m): Expected FLAG_S = 1, got 0\n");
+        return 1;
+    }
+    if (get_flag(&vm->cpu.regs, FLAG_Z) != 0) {
+        fprintf(stderr, "[ERROR] (test_xra_m): Expected FLAG_Z = 0, got 1\n");
+        return 1;
+    }
+    return 0;
 }
 
 int test_cma(VM *vm) {
@@ -136,6 +245,7 @@ int main() {
     int failures = 0, num_tests = sizeof(test_funcs) / sizeof(test_funcs[0]);
     for (int i = 0; i < num_tests; i++) {
         failures += test_funcs[i](vm);
+        vm_reset(vm);
     }
     vm_destroy(vm);
     fprintf(stderr, "[TEST] (logic_ops) %d tests passed out of %d\n", num_tests - failures, num_tests);

@@ -1,4 +1,5 @@
 #include "executor/cpu/registers.h"
+#include "util.h"
 
 #define GET(h, l) (((uint16_t) (h) << 8) | (l) )
 #define SET(h, l, v)                    \
@@ -37,6 +38,19 @@ uint16_t get_psw(const Registers *st) {
 
 void set_psw(Registers *st, uint16_t val) {
     SET(st->a, st->flags, val);
+}
+
+void set_flag(Registers *st, FlagType flag) {
+    st->flags |= flag;
+}
+
+void clear_flag(Registers *st, FlagType flag) {
+    st->flags &= ~flag;
+}
+
+uint8_t get_flag(Registers *st, FlagType flag) {
+    uint8_t ind = lg2_2n(flag);
+    return (st->flags & flag) >> ind;
 }
 
 #undef GET

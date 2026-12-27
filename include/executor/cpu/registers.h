@@ -36,13 +36,13 @@ typedef struct {
 
 // The 8085 flag masks
 // Anonymous enum cuz we don't need the type, just compile time constants
-enum {
+typedef enum {
     FLAG_CY = 1 << 0, // carry
     FLAG_P = 1 << 2, // parity
     FLAG_AC = 1 << 4, // aux carry
     FLAG_Z = 1 << 6, // zero
     FLAG_S = 1 << 7 // sign
-};
+} FlagType;
 
 // For the register pairs, we need a different set of getter setters
 
@@ -58,3 +58,10 @@ void set_hl(Registers *, uint16_t);
 
 uint16_t get_psw(const Registers *);
 void set_psw(Registers *, uint16_t); 
+
+// Set specified flag
+void set_flag(Registers *, FlagType);
+// Clear specified flag
+void clear_flag(Registers *, FlagType);
+// Get value of specified flag
+uint8_t get_flag(Registers *, FlagType);
