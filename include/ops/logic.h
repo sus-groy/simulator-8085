@@ -1,10 +1,8 @@
 #pragma once
 #include <stdint.h>
-#include <stdbool.h>
 #include "executor/cpu/registers.h"
 #include "executor/vm.h"
 
-uint8_t resolve_register(const char);
 void ana(VM *, const RegisterType);
 void ora(VM *, const RegisterType);
 void xra(VM *, const RegisterType);
