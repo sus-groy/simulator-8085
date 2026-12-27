@@ -1,20 +1,6 @@
 #include "ops/logic.h"
 #include "util.h"
 
-uint8_t resolve_register(const char reg_str) {
-    switch (reg_str) {
-        case 'A': return REG_A;
-        case 'B': return REG_B;
-        case 'C': return REG_C;
-        case 'D': return REG_D;
-        case 'E': return REG_E;
-        case 'H': return REG_H;
-        case 'L': return REG_L;
-        case 'M': return REG_M;
-        default: return 255;
-    }
-}
-
 void ana(VM *vm, const RegisterType reg) {
     Registers *st = &vm->cpu.regs;
     if (reg == REG_M) ani(vm, vm->mem[get_hl(st)]);
