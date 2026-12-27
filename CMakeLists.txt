@@ -11,11 +11,17 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 # May not be required in the future, we can remove it later if redundant
 find_package(Threads REQUIRED)
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.c")
-add_executable(simulator_8085 ${SOURCES})
+file(GLOB_RECURSE LIB_SOURCES CONFIGURE_DEPENDS "src/*.c" EXCLUDE "src/main.c")
+add_library(simulator_8085_lib ${LIB_SOURCES})
+target_include_directories(simulator_8085_lib PUBLIC include)
 
-target_include_directories(simulator_8085 PRIVATE include)
-target_link_libraries(simulator_8085 PRIVATE Threads::Threads)
+add_executable(simulator_8085 "src/main.c")
+target_link_libraries(simulator_8085 PRIVATE Threads::Threads simulator_8085_lib)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(test)
+endif()
 
 # keeping this here regardless of whoever uses
 if(MSVC)
