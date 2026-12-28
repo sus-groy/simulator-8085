@@ -8,14 +8,10 @@ void ana(VM *vm, const RegisterType reg) {
         return;
     }
     else st->a &= st->slots[reg];
-
-    if (is_even_parity(st->a)) set_flag(st, FLAG_P);
-    else clear_flag(st, FLAG_P);
-    if (is_minus(st->a)) set_flag(st, FLAG_S);
-    else clear_flag(st, FLAG_S);
-
-    set_flag(st, FLAG_AC);
-    clear_flag(st, FLAG_CY);
+    update_flag(st, FLAG_P, is_even_parity(st->a));
+    update_flag(st, FLAG_S, is_minus(st->a));
+    update_flag(st, FLAG_AC, true);
+    update_flag(st, FLAG_CY, false);
 }
 
 void ora(VM *vm, const RegisterType reg) {
@@ -26,13 +22,11 @@ void ora(VM *vm, const RegisterType reg) {
     }
     else st->a |= st->slots[reg];
 
-    if (is_even_parity(st->a)) set_flag(st, FLAG_P);
-    else clear_flag(st, FLAG_P);
-    if (is_minus(st->a)) set_flag(st, FLAG_S);
-    else clear_flag(st, FLAG_S);
+    update_flag(st, FLAG_P, is_even_parity(st->a));
+    update_flag(st, FLAG_S, is_minus(st->a));
 
-    clear_flag(st, FLAG_AC);
-    clear_flag(st, FLAG_CY);
+    update_flag(st, FLAG_AC, false);
+    update_flag(st, FLAG_CY, false);
 }
 
 void xra(VM *vm, const RegisterType reg) {
@@ -43,52 +37,44 @@ void xra(VM *vm, const RegisterType reg) {
     }
     else st->a ^= st->slots[reg];
 
-    if (is_even_parity(st->a)) set_flag(st, FLAG_P);
-    else clear_flag(st, FLAG_P);
-    if (is_minus(st->a)) set_flag(st, FLAG_S);
-    else clear_flag(st, FLAG_S);
+    update_flag(st, FLAG_P, is_even_parity(st->a));
+    update_flag(st, FLAG_S, is_minus(st->a));
 
-    clear_flag(st, FLAG_AC);
-    clear_flag(st, FLAG_CY);
+    update_flag(st, FLAG_AC, false);
+    update_flag(st, FLAG_CY, false);
 }
 
 void ani(VM *vm, uint8_t val) {
     Registers *st = &vm->cpu.regs;
     st->a &= val;
     
-    if (is_even_parity(st->a)) set_flag(st, FLAG_P);
-    else clear_flag(st, FLAG_P);
-    if (is_minus(st->a)) set_flag(st, FLAG_S);
-    else clear_flag(st, FLAG_S);
+    update_flag(st, FLAG_P, is_even_parity(st->a));
+    update_flag(st, FLAG_S, is_minus(st->a));
 
-    set_flag(st, FLAG_AC);
-    clear_flag(st, FLAG_CY);
+    update_flag(st, FLAG_AC, true);
+    update_flag(st, FLAG_CY, false);
 }
 
 void ori(VM *vm, uint8_t val) {
     Registers *st = &vm->cpu.regs;
     st->a |= val;
     
-    if (is_even_parity(st->a)) set_flag(st, FLAG_P);
-    else clear_flag(st, FLAG_P);
-    if (is_minus(st->a)) set_flag(st, FLAG_S);
-    else clear_flag(st, FLAG_S);
+    update_flag(st, FLAG_P, is_even_parity(st->a));
+    update_flag(st, FLAG_S, is_minus(st->a));
 
-    clear_flag(st, FLAG_AC);
-    clear_flag(st, FLAG_CY);
+    update_flag(st, FLAG_AC, false);
+    update_flag(st, FLAG_CY, false);
 }
 
 void xri(VM *vm, uint8_t val) {
     Registers *st = &vm->cpu.regs;
     st->a ^= val;
     
-    if (is_even_parity(st->a)) set_flag(st, FLAG_P);
-    else clear_flag(st, FLAG_P);
-    if (is_minus(st->a)) set_flag(st, FLAG_S);
-    else clear_flag(st, FLAG_S);
+    update_flag(st, FLAG_P, is_even_parity(st->a));
+    update_flag(st, FLAG_S, is_minus(st->a));
 
-    clear_flag(st, FLAG_AC);
-    clear_flag(st, FLAG_CY);
+    update_flag(st, FLAG_AC, false);
+    update_flag(st, FLAG_CY, false);
 }
 
 void cma(VM *vm) {
@@ -97,13 +83,12 @@ void cma(VM *vm) {
 }
 
 void stc(VM *vm) {
-    set_flag(&vm->cpu.regs, FLAG_CY);
+    update_flag(&vm->cpu.regs, FLAG_CY, true);
 }
 
 void cmc(VM *vm) {
     Registers *st = &vm->cpu.regs;
-    if (get_flag(st, FLAG_CY)) clear_flag(st, FLAG_CY);
-    else set_flag(st, FLAG_CY);
+    update_flag(st, FLAG_CY, !get_flag(st, FLAG_CY));
 }
 
 void cmp(VM *vm, const RegisterType reg) {
@@ -113,36 +98,31 @@ void cmp(VM *vm, const RegisterType reg) {
         cpi(vm, val);
         return;
     }
-    if (st->a < st->slots[reg]) set_flag(st, FLAG_CY);
-    else clear_flag(st, FLAG_CY);
-    if (st->a == st->slots[reg]) set_flag(st, FLAG_Z);
-    else clear_flag(st, FLAG_Z);
+
+    update_flag(st, FLAG_CY, st->a < st->slots[reg]);
+    update_flag(st, FLAG_Z, st->a == st->slots[reg]);
 }
 
 void cpi(VM *vm, uint8_t val) {
     Registers *st = &vm->cpu.regs;
-    if (st->a < val) set_flag(st, FLAG_CY);
-    else clear_flag(st, FLAG_CY);
-    if (st->a == val) set_flag(st, FLAG_Z);
-    else clear_flag(st, FLAG_Z);
+    update_flag(st, FLAG_CY, st->a < val);
+    update_flag(st, FLAG_Z, st->a == val);
 }
 
 void ral(VM *vm) {
     Registers *st = &vm->cpu.regs;
     uint8_t val = st->a;
-    uint8_t prev_cy = get_flag(st, FLAG_CY);
-    if (val >> 7) set_flag(st, FLAG_CY);
-    else clear_flag(st, FLAG_CY);
-    st->a = (val << 1)  | prev_cy;
+    uint8_t prev_cy = (uint8_t) get_flag(st, FLAG_CY);
+    update_flag(st, FLAG_CY, (bool) (val >> 7));
+    st->a = (val << 1) | prev_cy;
 }
 
 void rar(VM *vm) {
     Registers *st = &vm->cpu.regs;
     uint8_t val = st->a;
-    uint8_t prev_cy = get_flag(st, FLAG_CY);
-    if (val << 7) set_flag(st, FLAG_CY);
-    else clear_flag(st, FLAG_CY);
-    st->a = (val >> 1)  | (prev_cy << 7);
+    uint8_t prev_cy = (uint8_t) get_flag(st, FLAG_CY);
+    update_flag(st, FLAG_CY, (bool) (val << 7));
+    st->a = (val >> 1) | (prev_cy << 7);
 }
 
 void rlc(VM *vm) {

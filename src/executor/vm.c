@@ -2,7 +2,6 @@
 #include <string.h>
 #include "executor/vm.h"
 #include "executor/bus.h"
-#include "executor/cpu/cpu.h"
 
 void vm_reset(VM *vm) {
     // zero out the CPU state

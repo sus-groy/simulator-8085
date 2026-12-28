@@ -1,5 +1,6 @@
 #include "executor/cpu/registers.h"
 #include "util.h"
+#include <stdbool.h>
 
 #define GET(h, l) (((uint16_t) (h) << 8) | (l) )
 #define SET(h, l, v)                    \
@@ -40,17 +41,21 @@ void set_psw(Registers *st, uint16_t val) {
     SET(st->a, st->flags, val);
 }
 
-void set_flag(Registers *st, FlagType flag) {
+static inline void set_flag(Registers *st, FlagType flag) {
     st->flags |= flag;
 }
 
-void clear_flag(Registers *st, FlagType flag) {
+static inline void clear_flag(Registers *st, FlagType flag) {
     st->flags &= ~flag;
 }
 
-uint8_t get_flag(Registers *st, FlagType flag) {
-    uint8_t ind = lg2_2n(flag);
-    return (st->flags & flag) >> ind;
+void update_flag(Registers *st, FlagType flag, bool value) {
+    if (value) set_flag(st, flag);
+    else clear_flag(st, flag); 
+}
+
+bool get_flag(Registers *st, FlagType flag) {
+    return (st->flags & flag) == flag;
 }
 
 #undef GET
