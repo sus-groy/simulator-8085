@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include <stdbool.h>
 
 // RegisterType Opcodes
 typedef enum {
@@ -35,7 +36,6 @@ typedef struct {
 } Registers;
 
 // The 8085 flag masks
-// Anonymous enum cuz we don't need the type, just compile time constants
 typedef enum {
     FLAG_CY = 1 << 0, // carry
     FLAG_P = 1 << 2, // parity
@@ -59,9 +59,6 @@ void set_hl(Registers *, uint16_t);
 uint16_t get_psw(const Registers *);
 void set_psw(Registers *, uint16_t); 
 
-// Set specified flag
-void set_flag(Registers *, FlagType);
-// Clear specified flag
-void clear_flag(Registers *, FlagType);
-// Get value of specified flag
-uint8_t get_flag(Registers *, FlagType);
+// Update the specified flag
+void update_flag(Registers *, FlagType, bool);
+bool get_flag(Registers *, FlagType);
