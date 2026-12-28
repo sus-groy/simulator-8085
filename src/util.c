@@ -13,5 +13,5 @@ bool is_minus(uint8_t val) {
 }
 
 bool is_zero(uint8_t val) {
-    return (bool) val;
+    return (bool) !val;
 }
