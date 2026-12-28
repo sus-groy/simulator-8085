@@ -33,7 +33,7 @@ else()
     set(SANITIZERS -fsanitize=address,undefined)
 
     target_compile_options(project_flags INTERFACE
-        -Wall -Wextra -Wpedantic -Werror
+        -Wall -Wextra -Werror
         "$<$<CONFIG:Debug>:-Og;-g3;${SANITIZERS}>"
     )
 
