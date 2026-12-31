@@ -98,6 +98,25 @@ void cmc(VM *vm) {
     update_flag(st, FLAG_CY, !get_flag(st, FLAG_CY));
 }
 
+// Takes 2 uint8 values, returns a uint16 value where the least significant
+// byte contains the result, the 8th bit is the status of FLAG_AC, and
+// the 9th bit is the status of FLAG_CY
+uint16_t sub_flags(uint8_t a, uint8_t b) {
+    // _lsn: least significant nibble, _msn: most significant nibble
+    uint8_t a_lsn = a & 0x0F;
+    uint8_t a_msn = (a & 0xF0) >> 4;
+    uint8_t b_lsn = b & 0x0F;
+    uint8_t b_msn = (b & 0xF0) >> 4;
+
+    uint8_t res_lsn = a_lsn - b_lsn;
+    uint8_t aux_borrow = res_lsn > 0x0F;
+    uint8_t res_msn = a_msn - b_msn - aux_borrow;
+    uint8_t borrow = res_msn > 0x0F;
+    uint8_t res = (0x0F & res_lsn) | (res_msn << 4);
+    uint16_t res_with_flags = res | (aux_borrow << 8) | (borrow << 9);
+    return res_with_flags;
+}
+
 void cmp(VM *vm, const RegisterType reg) {
     Registers *st = &vm->cpu.regs;
     if (reg == REG_M) {
@@ -106,14 +125,31 @@ void cmp(VM *vm, const RegisterType reg) {
         return;
     }
 
-    update_flag(st, FLAG_CY, st->a < st->slots[reg]);
-    update_flag(st, FLAG_Z, st->a == st->slots[reg]);
+    uint16_t res_flags = sub_flags(st->a, st->slots[reg]);
+    uint8_t res = (uint8_t) res_flags;
+    bool set_cy = (res_flags & 0x0200) == 0x0200;
+    bool set_ac = (res_flags & 0x0100) == 0x0100;
+
+    update_flag(st, FLAG_CY, set_cy);
+    update_flag(st, FLAG_AC, set_ac);
+    update_flag(st, FLAG_Z, is_zero(res));
+    update_flag(st, FLAG_S, is_minus(res));
+    update_flag(st, FLAG_P, is_even_parity(res));
 }
 
 void cpi(VM *vm, uint8_t val) {
     Registers *st = &vm->cpu.regs;
-    update_flag(st, FLAG_CY, st->a < val);
-    update_flag(st, FLAG_Z, st->a == val);
+    
+    uint16_t res_flags = sub_flags(st->a, val);
+    uint8_t res = (uint8_t) res_flags;
+    bool set_cy = (res_flags & 0x0200) == 0x0200;
+    bool set_ac = (res_flags & 0x0100) == 0x0100;
+
+    update_flag(st, FLAG_CY, set_cy);
+    update_flag(st, FLAG_AC, set_ac);
+    update_flag(st, FLAG_Z, is_zero(res));
+    update_flag(st, FLAG_S, is_minus(res));
+    update_flag(st, FLAG_P, is_even_parity(res));
 }
 
 void ral(VM *vm) {
