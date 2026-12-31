@@ -113,7 +113,8 @@ void ral(VM *vm) {
     Registers *st = &vm->cpu.regs;
     uint8_t val = st->a;
     uint8_t prev_cy = (uint8_t) get_flag(st, FLAG_CY);
-    update_flag(st, FLAG_CY, (bool) (val >> 7));
+    uint8_t set_cy = val >> 7;
+    update_flag(st, FLAG_CY, (bool) set_cy);
     st->a = (val << 1) | prev_cy;
 }
 
@@ -121,16 +122,23 @@ void rar(VM *vm) {
     Registers *st = &vm->cpu.regs;
     uint8_t val = st->a;
     uint8_t prev_cy = (uint8_t) get_flag(st, FLAG_CY);
-    update_flag(st, FLAG_CY, (bool) (val << 7));
+    uint8_t set_cy = val << 7;
+    update_flag(st, FLAG_CY, (bool) set_cy);
     st->a = (val >> 1) | (prev_cy << 7);
 }
 
 void rlc(VM *vm) {
-    uint8_t val = vm->cpu.regs.a;
+    Registers *st = &vm->cpu.regs;
+    uint8_t val = st->a;
+    uint8_t set_cy = val >> 7;
+    update_flag(st, FLAG_CY, (bool) set_cy);
     vm->cpu.regs.a = (val >> 7) | (val << 1);
 }
 
 void rrc(VM *vm) {
-    uint8_t val = vm->cpu.regs.a;
+    Registers *st = &vm->cpu.regs;
+    uint8_t val = st->a;
+    uint8_t set_cy = val << 7;
+    update_flag(st, FLAG_CY, (bool) set_cy);
     vm->cpu.regs.a = (val << 7) | (val >> 1);
 }
