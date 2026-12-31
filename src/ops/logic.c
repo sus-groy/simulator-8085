@@ -10,6 +10,8 @@ void ana(VM *vm, const RegisterType reg) {
     else st->a &= st->slots[reg];
     update_flag(st, FLAG_P, is_even_parity(st->a));
     update_flag(st, FLAG_S, is_minus(st->a));
+    update_flag(st, FLAG_Z, is_zero(st->a));
+
     update_flag(st, FLAG_AC, true);
     update_flag(st, FLAG_CY, false);
 }
@@ -24,6 +26,7 @@ void ora(VM *vm, const RegisterType reg) {
 
     update_flag(st, FLAG_P, is_even_parity(st->a));
     update_flag(st, FLAG_S, is_minus(st->a));
+    update_flag(st, FLAG_Z, is_zero(st->a));
 
     update_flag(st, FLAG_AC, false);
     update_flag(st, FLAG_CY, false);
@@ -39,6 +42,7 @@ void xra(VM *vm, const RegisterType reg) {
 
     update_flag(st, FLAG_P, is_even_parity(st->a));
     update_flag(st, FLAG_S, is_minus(st->a));
+    update_flag(st, FLAG_Z, is_zero(st->a));
 
     update_flag(st, FLAG_AC, false);
     update_flag(st, FLAG_CY, false);
@@ -50,6 +54,7 @@ void ani(VM *vm, uint8_t val) {
     
     update_flag(st, FLAG_P, is_even_parity(st->a));
     update_flag(st, FLAG_S, is_minus(st->a));
+    update_flag(st, FLAG_Z, is_zero(st->a));
 
     update_flag(st, FLAG_AC, true);
     update_flag(st, FLAG_CY, false);
@@ -61,6 +66,7 @@ void ori(VM *vm, uint8_t val) {
     
     update_flag(st, FLAG_P, is_even_parity(st->a));
     update_flag(st, FLAG_S, is_minus(st->a));
+    update_flag(st, FLAG_Z, is_zero(st->a));
 
     update_flag(st, FLAG_AC, false);
     update_flag(st, FLAG_CY, false);
@@ -72,6 +78,7 @@ void xri(VM *vm, uint8_t val) {
     
     update_flag(st, FLAG_P, is_even_parity(st->a));
     update_flag(st, FLAG_S, is_minus(st->a));
+    update_flag(st, FLAG_Z, is_zero(st->a));
 
     update_flag(st, FLAG_AC, false);
     update_flag(st, FLAG_CY, false);
