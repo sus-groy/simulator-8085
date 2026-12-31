@@ -24,6 +24,11 @@ static void test_ori(void) {
     ori(vm, 0x04);
     CHECK_A(0x44);
     CHECK_PSZ(1, 0, 0);
+
+    vm->cpu.regs.a = 0x00;
+    ori(vm, 0x00);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_ora_r(void) {
@@ -32,6 +37,12 @@ static void test_ora_r(void) {
     ora(vm, REG_B);
     CHECK_A(0x37);
     CHECK_PSZ(0, 0, 0);
+
+    vm->cpu.regs.a = 0x00;
+    vm->cpu.regs.c = 0x00;
+    ora(vm, REG_C);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_ora_m(void) {
@@ -41,6 +52,13 @@ static void test_ora_m(void) {
     ora(vm, REG_M);
     CHECK_A(0x53);
     CHECK_PSZ(1, 0, 0);
+
+    vm->cpu.regs.a = 0x00;
+    set_hl(&vm->cpu.regs, 0xC152);
+    vm->mem[0xC152] = 0x00;
+    ora(vm, REG_M);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_ani(void) {
@@ -48,6 +66,11 @@ static void test_ani(void) {
     ani(vm, 0xA4);
     CHECK_A(0x80);
     CHECK_PSZ(0, 1, 0);
+
+    vm->cpu.regs.a = 0x97;
+    ani(vm, 0x68);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_ana_r(void) {
@@ -56,6 +79,12 @@ static void test_ana_r(void) {
     ana(vm, REG_B);
     CHECK_A(0x09);
     CHECK_PSZ(1, 0, 0);
+
+    vm->cpu.regs.a = 0x97;
+    vm->cpu.regs.c = 0x68;
+    ana(vm, REG_C);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_ana_m(void) {
@@ -65,6 +94,13 @@ static void test_ana_m(void) {
     ana(vm, REG_M);
     CHECK_A(0x94);
     CHECK_PSZ(0, 1, 0);
+
+    vm->cpu.regs.a = 0x5B;
+    set_hl(&vm->cpu.regs, 0xC053);
+    vm->mem[0xC053] = 0xA4;
+    ana(vm, REG_M);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_xri(void) {
@@ -72,6 +108,11 @@ static void test_xri(void) {
     xri(vm, 0x91);
     CHECK_A(0xB5);
     CHECK_PSZ(0, 1, 0);
+
+    vm->cpu.regs.a = 0x8D;
+    xri(vm, 0x8D);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_xra_r(void) {
@@ -80,6 +121,12 @@ static void test_xra_r(void) {
     xra(vm, REG_B);
     CHECK_A(0x80);
     CHECK_PSZ(0, 1, 0);
+
+    vm->cpu.regs.a = 0x8D;
+    vm->cpu.regs.c = 0x8D;
+    xra(vm, REG_C);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_xra_m(void) {
@@ -89,6 +136,13 @@ static void test_xra_m(void) {
     xra(vm, REG_M);
     CHECK_A(0xBD);
     CHECK_PSZ(1, 1, 0);
+
+    vm->cpu.regs.a = 0x62;
+    set_hl(&vm->cpu.regs, 0xC250);
+    vm->mem[0xC250] = 0x62;
+    xra(vm, REG_M);
+    CHECK_A(0x00);
+    CHECK_PSZ(1, 0, 1);
 }
 
 static void test_cma(void) {
@@ -113,43 +167,51 @@ static void test_rlc(void) {
     vm->cpu.regs.a = 0xD8;
     rlc(vm);
     CHECK_A(0xB1);
+    CHECK_FLAG(FLAG_CY, 1);
 }
 
 static void test_rrc(void) {
     vm->cpu.regs.a = 0x65;
     rrc(vm);
     CHECK_A(0xB2);
+    CHECK_FLAG(FLAG_CY, 1);
 }
 
 static void test_ral(void) {
     vm->cpu.regs.a = 0xD2;
     ral(vm);
     CHECK_A(0xA4);
+    CHECK_FLAG(FLAG_CY, 1);
     ral(vm);
     CHECK_A(0x49);
+    CHECK_FLAG(FLAG_CY, 1);
 }
 
 static void test_rar(void) {
     vm->cpu.regs.a = 0x49;
     rar(vm);
     CHECK_A(0x24);
+    CHECK_FLAG(FLAG_CY, 1);
     rar(vm);
     CHECK_A(0x92);
+    CHECK_FLAG(FLAG_CY, 0);
 }
 
 static void test_cpi(void) {
     vm->cpu.regs.a = 0x75;
     cpi(vm, 0xDE);
+    CHECK_PSZ(0, 1, 0);
     CHECK_FLAG(FLAG_CY, 1);
-    CHECK_FLAG(FLAG_Z, 0);
+    CHECK_FLAG(FLAG_AC, 1);
 }
 
 static void test_cmp_r(void) {
     vm->cpu.regs.a = 0x57;
     vm->cpu.regs.b = 0x51;
     cmp(vm, REG_B);
+    CHECK_PSZ(1, 0, 0);
     CHECK_FLAG(FLAG_CY, 0);
-    CHECK_FLAG(FLAG_Z, 0);
+    CHECK_FLAG(FLAG_AC, 0);
 }
 
 static void test_cmp_m(void) {
@@ -157,8 +219,9 @@ static void test_cmp_m(void) {
     set_hl(&vm->cpu.regs, 0xA02A);
     vm->mem[0xA02A] = 0xE2;
     cmp(vm, REG_M);
+    CHECK_PSZ(1, 0, 1);
     CHECK_FLAG(FLAG_CY, 0);
-    CHECK_FLAG(FLAG_Z, 1);
+    CHECK_FLAG(FLAG_AC, 0);
 }
 
 int main(void) {
