@@ -34,7 +34,7 @@ else()
 
     target_compile_options(project_flags INTERFACE
         -Wall -Wextra -Werror
-        "$<$<CONFIG:Debug>:-Og;-g3;${SANITIZERS}>"
+        "$<$<CONFIG:Debug>:-O0;-g3;${SANITIZERS}>"
     )
 
     target_link_options(project_flags INTERFACE
