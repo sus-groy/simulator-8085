@@ -60,5 +60,5 @@ uint16_t get_psw(const Registers *);
 void set_psw(Registers *, uint16_t); 
 
 // Update the specified flag
+bool get_flag(const Registers *, FlagType);
 void update_flag(Registers *, FlagType, bool);
-bool get_flag(Registers *, FlagType);

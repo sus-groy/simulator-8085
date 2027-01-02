@@ -12,8 +12,9 @@ static void reset(void) { vm_reset(vm); }
 #define CHECK_FLAG(flag, expected) \
     ASSERT(get_flag(&vm->cpu.regs, flag) == (expected))
 
-#define CHECK_PSZ(p, s, z) \
-    do { \
+#define CHECK_PSZ(p, s, z)     \
+    do                         \
+    {                          \
         CHECK_FLAG(FLAG_P, p); \
         CHECK_FLAG(FLAG_S, s); \
         CHECK_FLAG(FLAG_Z, z); \

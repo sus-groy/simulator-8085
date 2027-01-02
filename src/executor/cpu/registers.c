@@ -49,13 +49,13 @@ static inline void clear_flag(Registers *st, FlagType flag) {
     st->flags &= ~flag;
 }
 
+bool get_flag(const Registers *st, FlagType flag) {
+    return (st->flags & flag) == flag;
+}
+
 void update_flag(Registers *st, FlagType flag, bool value) {
     if (value) set_flag(st, flag);
     else clear_flag(st, flag); 
-}
-
-bool get_flag(Registers *st, FlagType flag) {
-    return (st->flags & flag) == flag;
 }
 
 #undef GET

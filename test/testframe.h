@@ -6,15 +6,17 @@ static jmp_buf test_jmp;
 static void (*test_setup)(void);
 
 // said expr should return an integer (bool)
-#define ASSERT(expr, ...) \
-    do { \
-        if (!(expr)) { \
+#define ASSERT(expr, ...)                                                                                \
+    do                                                                                                   \
+    {                                                                                                    \
+        if (!(expr))                                                                                     \
+        {                                                                                                \
             fprintf(stderr, "[%s:%d] (%s): assertion '%s' failed", __FILE__, __LINE__, __func__, #expr); \
-            fprintf(stderr, " " __VA_ARGS__); \
-            fputs("\n\n", stderr); \
-            longjmp(test_jmp, 1); \
-        } \
-    } while(0)
+            fprintf(stderr, " " __VA_ARGS__);                                                            \
+            fputs("\n\n", stderr);                                                                       \
+            longjmp(test_jmp, 1);                                                                        \
+        }                                                                                                \
+    } while (0)
 
 typedef void (*test_fn)(void);
 
@@ -32,9 +34,8 @@ static inline int run_tests(const test_fn *funcs, size_t len, const char *file) 
     return failures;
 }
 
-#define RUN(...) \
-    run_tests( \
-        (const test_fn[]) { __VA_ARGS__ }, \
-        sizeof((const test_fn[]) { __VA_ARGS__ }) / sizeof(test_fn), \
-        __FILE__ \
-    )
+#define RUN(...)                                                  \
+    run_tests(                                                    \
+        (const test_fn[]){__VA_ARGS__},                           \
+        sizeof((const test_fn[]){__VA_ARGS__}) / sizeof(test_fn), \
+        __FILE__)
