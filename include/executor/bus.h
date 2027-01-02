@@ -28,15 +28,17 @@ typedef struct {
     uint8_t latch_a_lo;
 } Bus;
 
+// value = IO/!M | S1 | S0
 typedef enum {
-    BUS_OPCODE_FETCH,
-    BUS_MEM_READ,
-    BUS_MEM_WRITE,
-    BUS_IO_READ,
-    BUS_IO_WRITE,
-    BUS_INTR_ACK,
-    BUS_HALT,
-    BUS_UNKNOWN
+    // BUS_HALT is also 0b100 (4), since IO/!M is don't care
+    // but we'll special case it in code
+    BUS_HALT         = 0,  // 0b000
+    BUS_MEM_WRITE    = 1,  // 0b001
+    BUS_MEM_READ     = 2,  // 0b010
+    BUS_OPCODE_FETCH = 3,  // 0b011
+    BUS_IO_WRITE     = 5,  // 0b101
+    BUS_IO_READ      = 6,  // 0b110
+    BUS_INTR_ACK     = 7,  // 0b111
 } BusStatus;
 
 // helper APIs
@@ -45,3 +47,4 @@ void bus_reset(Bus *);
 uint16_t bus_get_addr(const Bus *);
 void bus_latch_addr(Bus *);
 BusStatus bus_get_status(const Bus *);
+void bus_set_status(Bus *, BusStatus);

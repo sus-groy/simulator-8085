@@ -26,22 +26,11 @@ BusStatus bus_get_status(const Bus *bus) {
                      ((uint8_t) bus->ctrl.s1    << 1) |
                      ((uint8_t) bus->ctrl.s0    << 0);
 
-    switch (status) {
-        case 3: return BUS_OPCODE_FETCH;
-        case 2: return BUS_MEM_READ;
-        case 1: return BUS_MEM_WRITE;
-        case 6: return BUS_IO_READ;
-        case 5: return BUS_IO_WRITE;
-        case 7: return BUS_INTR_ACK;
+    return status == 4 ? BUS_HALT : (BusStatus) status; 
+}
 
-        // We don't care about IO/!M when both S0 and S1 are zero
-        case 0:
-        case 4:
-            return BUS_HALT;
-
-        // and ofc we don't know whatever this was
-        // this should never hit though
-        default:
-            return BUS_UNKNOWN;
-    }
+void bus_set_status(Bus *bus, BusStatus status) {
+    bus->ctrl.io_m = status & 4;
+    bus->ctrl.s1 = status & 2;
+    bus->ctrl.s0 = status & 1;
 }
